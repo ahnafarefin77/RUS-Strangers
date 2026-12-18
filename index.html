@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>RUS Strangers</title>
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%230ea5e9%27/%3E%3Cpath d=%27M5 6h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 17h-7l-4 3v-3H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 6z%27 fill=%27%2309090b%27/%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: { colors: { ink: '#09090b', sky2: '#38bdf8', sky3: '#0ea5e9' } } }
+  };
+</script>
+<style>
+  html, body { height: 100%; background: #000; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; color: #e4e4e7; overscroll-behavior: none; }
+  .is-hidden { display: none !important; }
+  .glow { box-shadow: 0 0 0 1px rgba(56,189,248,.35), 0 0 24px rgba(56,189,248,.12); }
+  .btn { transition: transform .08s ease, background .15s ease, opacity .15s ease; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .bubble { max-width: 78%; padding: .5rem .8rem; border-radius: 1.1rem; font-size: .95rem; line-height: 1.35; word-break: break-word; white-space: pre-wrap; animation: pop .15s ease-out; }
+  .bubble.mine { background: linear-gradient(135deg,#0ea5e9,#38bdf8); color: #00131f; border-bottom-right-radius: .3rem; font-weight: 500; }
+  .bubble.theirs { background: #18181b; border: 1px solid #27272a; color: #f4f4f5; border-bottom-left-radius: .3rem; }
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .dot { width: 6px; height: 6px; border-radius: 9999px; background: #38bdf8; display: inline-block; animation: bounce 1s infinite; }
+  .dot:nth-child(2) { animation-delay: .15s; } .dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+  .radar { position: relative; width: 120px; height: 120px; }
+  .radar span { position: absolute; inset: 0; border: 2px solid #38bdf8; border-radius: 9999px; animation: ping 2s cubic-bezier(0,0,.2,1) infinite; opacity: 0; }
+  .radar span:nth-child(2) { animation-delay: .6s; } .radar span:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes ping { 0% { transform: scale(.2); opacity: .9; } 100% { transform: scale(1.1); opacity: 0; } }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9px; }
+  input, textarea, select { outline: none; }
+  .field { background: #0a0a0c; border: 1px solid #27272a; border-radius: .8rem; padding: .7rem .9rem; width: 100%; color: #f4f4f5; font-size: 1rem; }
+  .field:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+  .drawer { transition: transform .25s ease; }
+</style>
+</head>
+<body>
+<div id="app" class="flex flex-col" style="height:100dvh">
+
+  <!-- HEADER -->
+  <header class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-zinc-900 bg-black/90 backdrop-blur">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-sky3 text-black grid place-items-center glow"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></div>
+      <div class="leading-tight">
+        <div class="font-extrabold text-lg tracking-tight">RUS <span class="text-sky2">Strangers</span></div>
+        <div class="text-[10px] uppercase tracking-widest text-zinc-500">Rajshahi University School</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border border-zinc-800 bg-ink">
+        <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky2 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-sky2"></span></span>
+        <span id="onlineCount" class="font-bold text-sky2">0</span><span class="text-zinc-400">online</span>
+      </div>
+      <button id="btnFriends" class="btn text-xs px-3 py-1.5 rounded-full border border-sky3/60 text-sky2 hover:bg-sky3/10">
+        Friends <span id="friendsBadge" class="ml-1 text-zinc-400">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- INVITE BANNER -->
+  <div id="inviteBanner" class="is-hidden shrink-0 px-4 py-2 bg-sky3/10 border-b border-sky3/40 flex items-center justify-between gap-2 text-sm">
+    <span><b id="inviteNick" class="text-sky2"></b> wants to chat again!</span>
+    <span class="flex gap-2">
+      <button id="inviteAccept" class="btn px-3 py-1 rounded-lg bg-sky3 text-black font-bold">Accept</button>
+      <button id="inviteDecline" class="btn px-3 py-1 rounded-lg border border-zinc-700">Decline</button>
+    </span>
+  </div>
+
+  <main class="flex-1 min-h-0 relative">
+
+    <!-- HOME -->
+    <section id="vHome" class="absolute inset-0 overflow-y-auto grid place-items-center px-5 py-6">
+      <div class="w-full max-w-md rounded-3xl border border-zinc-800 bg-ink p-7 glow">
+        <div class="flex items-center mb-2">
+          <span class="w-9 h-9 rounded-full bg-sky3"></span><span class="w-9 h-9 rounded-full bg-sky2 -ml-3 opacity-90"></span>
+        </div>
+        <div class="text-zinc-400 font-semibold mb-7">RUS Strangers</div>
+        <h1 class="text-4xl font-black leading-tight">Chat with a random <span class="text-sky2">RUS student.</span></h1>
+        <p class="text-zinc-400 mt-3">Anonymous. Text only. Just for our school.</p>
+        <p class="mt-2 mb-5 text-sm text-zinc-400"><span class="inline-block w-2 h-2 rounded-full bg-sky2 mr-1"></span><b id="onlineCount2" class="text-white">0</b> students online now</p>
+        <button id="btnStart" class="btn w-full py-4 rounded-full bg-sky3 hover:bg-sky2 text-black text-lg font-extrabold glow">Start Chat</button>
+        <div class="flex justify-center mt-4"><span class="text-xs px-3 py-1.5 rounded-full border border-sky3/40 bg-sky3/10 text-sky2 font-semibold tracking-wide">Private by design</span></div>
+        <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-zinc-300">
+          <div class="rounded-xl border border-zinc-800 py-2.5 px-1">Anonymous chats</div>
+          <div class="rounded-xl border border-zinc-800 py-2.5 px-1">Nothing is saved</div>
+          <div class="rounded-xl border border-zinc-800 py-2.5 px-1">Gone when you leave</div>
+        </div>
+        <p class="text-xs text-zinc-500 text-center mt-4">Phone numbers, links and @handles are blocked automatically. Never share personal info. Feeling uncomfortable? Press Next or Stop anytime.</p>
+      </div>
+    </section>
+
+    <!-- SEARCHING -->
+    <section id="vSearch" class="is-hidden absolute inset-0 grid place-items-center px-5 text-center">
+      <div class="flex flex-col items-center">
+        <div class="radar grid place-items-center mb-6"><span></span><span></span><span></span><div class="w-6 h-6 rounded-full bg-sky2"></div></div>
+        <h2 class="text-xl font-bold">Looking for a stranger…</h2>
+        <p id="searchSub" class="text-zinc-500 text-sm mt-1">Waiting for another student to join</p>
+        <button id="btnCancelSearch" class="btn mt-6 px-6 py-2 rounded-xl border border-zinc-700 hover:border-sky3">Stop</button>
+      </div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="vChat" class="is-hidden absolute inset-0 flex flex-col">
+      <div class="shrink-0 flex items-center justify-between px-4 py-2 border-b border-zinc-900">
+        <div class="min-w-0">
+          <div id="partnerName" class="font-bold truncate">Stranger</div>
+          <div id="partnerSub" class="text-xs text-zinc-500">Connecting…</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="msgCounter" class="text-[11px] px-2 py-1 rounded-full border border-zinc-800 text-zinc-400">0/10</span>
+          <button id="btnFriend" class="btn text-xs px-3 py-1.5 rounded-full border border-zinc-700 text-zinc-500" disabled>Add Friend</button>
+        </div>
+      </div>
+
+      <div id="messages" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2"></div>
+
+      <div id="typingRow" class="shrink-0 h-6 px-4 text-xs text-sky2 flex items-center gap-2 is-hidden">
+        <span><span class="dot"></span> <span class="dot"></span> <span class="dot"></span></span> Stranger is typing...
+      </div>
+
+      <div class="shrink-0 border-t border-zinc-900 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] bg-black">
+        <div class="flex items-center gap-2">
+          <button id="btnStop" class="btn px-3 py-2.5 rounded-xl border border-red-500/50 text-red-400 text-sm font-semibold">Stop</button>
+          <button id="btnNext" class="btn px-3 py-2.5 rounded-xl border border-sky3 text-sky2 text-sm font-semibold whitespace-nowrap">Next</button>
+          <input id="msgInput" maxlength="500" autocomplete="off" placeholder="Type a message…" class="field !py-2.5" disabled />
+          <button id="btnSend" class="btn px-4 py-2.5 rounded-xl bg-sky3 hover:bg-sky2 text-black font-bold" disabled>Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FRIENDS DRAWER -->
+  <div id="drawerOverlay" class="is-hidden fixed inset-0 bg-black/70 z-40"></div>
+  <aside id="drawer" class="drawer fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-ink border-l border-sky3/40 z-50 flex flex-col" style="transform:translateX(100%)">
+    <div class="flex items-center justify-between p-4 border-b border-zinc-800">
+      <h3 class="font-bold text-lg">Saved Friends</h3>
+      <button id="btnCloseDrawer" class="text-zinc-400 text-2xl leading-none px-2">×</button>
+    </div>
+    <div id="friendList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    <p class="p-3 text-[11px] text-zinc-600 border-t border-zinc-900">Friends are stored only in this browser. Reconnect works when your friend is online.</p>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="is-hidden fixed left-1/2 -translate-x-1/2 bottom-24 z-50 px-4 py-2 rounded-xl bg-zinc-900 border border-sky3/60 text-sm shadow-lg max-w-[90vw] text-center"></div>
+</div>
+
+<script type="module">
+/* ------------------------------------------------------------------
+   Firebase Realtime Database rules to paste in the console
+   (Build > Realtime Database > Rules):
+   {
+     "rules": {
+       "online":  { ".read": true, "$pid": { ".write": true } },
+       "waiting": { ".read": true, ".write": true },
+       "matches": { "$sid": { ".read": true, ".write": true } },
+       "invites": { "$pid": { ".read": true, ".write": true } },
+       "rooms":   { "$room": { ".read": true, ".write": true } }
+     }
+   }
+------------------------------------------------------------------- */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, get, push, remove, update, onValue, onChildAdded, onDisconnect, runTransaction, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD8fvzH66ZA3w1ZkcOowMf-315MYB5CoGY",
+  authDomain: "rus-strangers.firebaseapp.com",
+  databaseURL: "https://rus-strangers-default-rtdb.firebaseio.com",
+  projectId: "rus-strangers",
+  storageBucket: "rus-strangers.firebasestorage.app",
+  messagingSenderId: "915530064757",
+  appId: "1:915530064757:web:3e19764ab85881331c693c",
+  measurementId: "G-8T3MVFZNQJ"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const FRIEND_UNLOCK = 10;
+const $ = (id) => document.getElementById(id);
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+/* ---------- identity ---------- */
+let pid = localStorage.getItem('rus_pid'); if (!pid) { pid = 'p' + rid(); localStorage.setItem('rus_pid', pid); }
+let sid = sessionStorage.getItem('rus_sid'); if (!sid) { sid = 's' + rid(); sessionStorage.setItem('rus_sid', sid); }
+const me = { nick: 'Anonymous', batch: '' };
+const meObj = () => ({ nick: me.nick, batch: me.batch, pid });
+
+/* ---------- UI helpers ---------- */
+const views = ['vHome', 'vSearch', 'vChat'];
+function show(v) { views.forEach(x => $(x).classList.toggle('is-hidden', x !== v)); }
+let toastT;
+function toast(msg, ms = 2600) {
+  const t = $('toast'); t.textContent = msg; t.classList.remove('is-hidden');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('is-hidden'), ms);
+}
+function addMsg(text, mine) {
+  const row = document.createElement('div'); row.className = 'flex ' + (mine ? 'justify-end' : 'justify-start');
+  const b = document.createElement('div'); b.className = 'bubble ' + (mine ? 'mine' : 'theirs'); b.textContent = text;
+  row.appendChild(b); $('messages').appendChild(row); scrollDown();
+}
+function addSys(text) {
+  const d = document.createElement('div'); d.className = 'text-center text-xs text-zinc-500 py-1'; d.textContent = text;
+  $('messages').appendChild(d); scrollDown();
+}
+function scrollDown() { const m = $('messages'); m.scrollTop = m.scrollHeight; }
+
+/* ---------- safety filter ---------- */
+const BN_DIGITS = /[\u09E6-\u09EF]/g;
+const collapse = (s) => s.replace(/(.)\1+/g, '$1');
+const STRONG = ['fuck','shit','bitch','asshole','bastard','pussy','whore','cunt','motherfucker','madarchod','bokachoda','bhosdi','khankir','khanki','bhenchod','behenchod','chutiya','haramjada','harami','randi','gandu','magir','boka choda'].map(w => collapse(w.replace(/\s/g, '')));
+const TOKENS = ['dick','cock','ass','slut','choda','chodna','chuda','magi','maggi','baal','chod','sala'].filter(w => w !== 'sala').map(collapse);
+const BN_BAD = ['চোদ','চুদ','মাগি','মাগী','খানকি','খানকী','হারামি','হারামজাদা','মাদারচোদ','বোকাচোদা','গান্ডু','গাঁড়','চুতিয়া','বেশ্যা','কুত্তার বাচ্চা','বাল ছাল'];
+function checkMessage(raw) {
+  const t = raw.replace(BN_DIGITS, c => String.fromCharCode(c.charCodeAt(0) - 0x09E6 + 48));
+  if (/[@\uFF20]/.test(t)) return 'Social media handles and @ are not allowed.';
+  if (/(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|bd|edu|io|me|xyz|co|info|link|gg|ly|app|tv|in|biz|site|online|ai|dev)\b|\bdot\s?(com|net|org)\b)/i.test(t)) return 'Links are not allowed.';
+  if (t.replace(/[^\d]/g, '').length >= 8 || /(\+?88)?\s?01[3-9][\s\-.]?\d{2}/.test(t)) return 'Phone numbers are not allowed.';
+  const leet = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '$': 's', '!': 'i' };
+  const low = t.toLowerCase().replace(/[01345 7$!]/g, c => leet[c] || c);
+  const squashed = collapse(low.replace(/[^a-z]/g, ''));
+  const tokens = low.split(/[^a-z]+/).filter(Boolean).map(collapse);
+  if (STRONG.some(w => squashed.includes(w)) || tokens.some(w => TOKENS.includes(w))) return 'Please keep it respectful. Bad language is blocked.';
+  if (BN_BAD.some(w => t.includes(w))) return 'Please keep it respectful. Bad language is blocked.';
+  return null;
+}
+
+/* ---------- presence / online counter ---------- */
+let entered = false;
+onValue(ref(db, 'online'), (s) => { const n = s.exists() ? s.size : 0; $('onlineCount').textContent = n; $('onlineCount2').textContent = n; });
+async function goOnline() {
+  const r = ref(db, `online/${pid}/${sid}`);
+  await set(r, true); onDisconnect(r).remove();
+}
+
+/* ---------- matchmaking ---------- */
+const waitingRef = ref(db, 'waiting');
+let searching = false, matchUnsub = null;
+
+async function findStranger() {
+  await leaveRoom();
+  await cancelSearch(true);
+  searching = true; show('vSearch'); $('searchSub').textContent = 'Waiting for another student to join';
+  const entry = { sid, ...meObj(), ts: Date.now() };
+  let took = null;
+  try {
+    await runTransaction(waitingRef, (cur) => {
+      if (cur && cur.sid !== sid && Date.now() - (cur.ts || 0) < 120000) { took = cur; return null; }
+      took = null; return entry;
+    });
+  } catch (e) { searching = false; show('vHome'); toast('Connection error. Check Firebase rules.', 4000); return; }
+  if (!searching) { return; }
+  if (took) {
+    const roomId = push(ref(db, 'rooms')).key;
+    await set(ref(db, `rooms/${roomId}`), {
+      createdAt: serverTimestamp(),
+      users: { [took.sid]: { nick: took.nick, batch: took.batch, pid: took.pid }, [sid]: meObj() }
+    });
+    await set(ref(db, `matches/${took.sid}`), { room: roomId });
+    searching = false;
+    enterRoom(roomId);
+  } else {
+    onDisconnect(waitingRef).remove();
+    const mRef = ref(db, `matches/${sid}`);
+    onDisconnect(mRef).remove();
+    matchUnsub = onValue(mRef, (s) => {
+      if (!s.exists() || !searching) return;
+      const { room } = s.val();
+      if (matchUnsub) { matchUnsub(); matchUnsub = null; }
+      searching = false;
+      onDisconnect(waitingRef).cancel(); onDisconnect(mRef).cancel();
+      remove(mRef);
+      enterRoom(room);
+    });
+  }
+}
+async function cancelSearch(silent) {
+  const was = searching || !!matchUnsub;
+  searching = false;
+  if (matchUnsub) { matchUnsub(); matchUnsub = null; }
+  if (!was) return;
+  try {
+    onDisconnect(waitingRef).cancel();
+    await runTransaction(waitingRef, (cur) => (cur && cur.sid === sid ? null : undefined));
+    const mRef = ref(db, `matches/${sid}`);
+    const m = await get(mRef);
+    if (m.exists()) { remove(ref(db, `rooms/${m.val().room}`)); remove(mRef); }
+    onDisconnect(mRef).cancel();
+  } catch (e) {}
+  if (!silent) show('vHome');
+}
+$('btnStart').onclick = findStranger;
+$('btnCancelSearch').onclick = () => cancelSearch(false);
+
+/* ---------- chat room ---------- */
+let roomId = null, roomRef = null, unsubs = [], ended = false, connected = false;
+let partnerSid = null, partner = null, msgCount = 0, friendVotes = {}, typingOn = false, typingTimer, inviteTimer, lastSend = 0;
+
+function enterRoom(id) {
+  roomId = id; roomRef = ref(db, `rooms/${id}`); ended = false; connected = false; partnerSid = null; partner = null; msgCount = 0; friendVotes = {};
+  $('messages').innerHTML = ''; $('typingRow').classList.add('is-hidden');
+  $('partnerName').textContent = 'Stranger'; $('partnerSub').textContent = 'Connecting…';
+  setInput(false); updateFriendBtn(); resetNext();
+  show('vChat');
+  onDisconnect(roomRef).remove();
+
+  unsubs.push(onValue(ref(db, `rooms/${id}/users`), (s) => {
+    if (!s.exists()) { if (!ended) partnerLeft(); return; }
+    const u = s.val();
+    partnerSid = Object.keys(u).find(k => k !== sid) || null;
+    if (partnerSid) {
+      partner = u[partnerSid];
+      $('partnerName').textContent = 'Stranger';
+      $('partnerSub').textContent = 'Connected';
+      if (!connected) { connected = true; clearTimeout(inviteTimer); addSys('You are connected. Say hi!'); setInput(true); $('msgInput').focus(); }
+    } else {
+      $('partnerSub').textContent = 'Waiting for your friend to accept…';
+    }
+    updateFriendBtn();
+  }));
+  unsubs.push(onChildAdded(ref(db, `rooms/${id}/messages`), (s) => {
+    const m = s.val(); if (!m) return;
+    addMsg(m.text, m.from === sid); msgCount++; updateFriendBtn();
+  }));
+  unsubs.push(onValue(ref(db, `rooms/${id}/typing`), (s) => {
+    const t = s.val() || {}; const on = Object.keys(t).some(k => k !== sid && t[k]);
+    $('typingRow').classList.toggle('is-hidden', !on); if (on) scrollDown();
+  }));
+  unsubs.push(onValue(ref(db, `rooms/${id}/friend`), (s) => {
+    friendVotes = s.val() || {};
+    if (partnerSid && friendVotes[sid] && friendVotes[partnerSid] && partner) {
+      if (saveFriend(partner)) addSys('You are now friends! Find them in Friends.');
+    }
+    updateFriendBtn();
+  }));
+}
+function stopListeners() { unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; }
+function setInput(on) { $('msgInput').disabled = !on; $('btnSend').disabled = !on; }
+
+async function leaveRoom() {
+  clearTimeout(inviteTimer); clearTimeout(typingTimer); typingOn = false;
+  stopListeners();
+  if (roomId) {
+    const r = roomRef; roomId = null; roomRef = null;
+    try { onDisconnect(r).cancel(); await remove(r); } catch (e) {}
+  }
+  ended = false; connected = false;
+}
+function partnerLeft() {
+  ended = true; stopListeners(); clearTimeout(inviteTimer);
+  roomId = null; roomRef = null;
+  setInput(false); $('typingRow').classList.add('is-hidden');
+  addSys('Stranger has left the chat.');
+  $('partnerSub').textContent = 'Disconnected';
+  $('btnNext').textContent = 'New Stranger';
+  updateFriendBtn();
+}
+
+/* send */
+async function send() {
+  const inp = $('msgInput'); const text = inp.value.trim();
+  if (!text || !roomId || !connected) return;
+  const bad = checkMessage(text);
+  if (bad) { toast(bad, 3200); return; }
+  if (Date.now() - lastSend < 400) return; lastSend = Date.now();
+  inp.value = '';
+  setTyping(false);
+  try { await push(ref(db, `rooms/${roomId}/messages`), { from: sid, text, ts: serverTimestamp() }); }
+  catch (e) { toast('Message failed to send.'); }
+}
+$('btnSend').onclick = send;
+$('msgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+$('msgInput').addEventListener('input', () => {
+  if (!roomId) return;
+  setTyping(true); clearTimeout(typingTimer); typingTimer = setTimeout(() => setTyping(false), 1800);
+});
+function setTyping(on) {
+  if (!roomId || typingOn === on) return; typingOn = on;
+  set(ref(db, `rooms/${roomId}/typing/${sid}`), on).catch(() => {});
+}
+
+/* next / stop */
+let nextArmed = false, nextTimer;
+function resetNext() { nextArmed = false; clearTimeout(nextTimer); $('btnNext').textContent = ended ? 'New Stranger' : 'Next'; $('btnNext').classList.remove('bg-sky3', 'text-black'); }
+$('btnNext').onclick = () => {
+  if (ended || !roomId) { resetNext(); findStranger(); return; }
+  if (!nextArmed) {
+    nextArmed = true; $('btnNext').textContent = 'Really? Next';
+    $('btnNext').classList.add('bg-sky3', 'text-black');
+    nextTimer = setTimeout(resetNext, 3000);
+  } else { resetNext(); findStranger(); }
+};
+$('btnStop').onclick = async () => { resetNext(); await leaveRoom(); show('vHome'); };
+
+/* ---------- friends ---------- */
+const FKEY = 'rus_friends';
+const getFriends = () => { try { return JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) { return []; } };
+function saveFriend(p) {
+  const list = getFriends(); if (!p.pid || list.some(f => f.pid === p.pid)) return false;
+  list.unshift({ pid: p.pid, nick: p.nick || 'Anonymous', batch: p.batch || '', savedAt: Date.now() });
+  localStorage.setItem(FKEY, JSON.stringify(list)); renderFriends(); return true;
+}
+function updateFriendBtn() {
+  const b = $('btnFriend'); $('msgCounter').textContent = `${Math.min(msgCount, FRIEND_UNLOCK)}/${FRIEND_UNLOCK}`;
+  const base = 'btn text-xs px-3 py-1.5 rounded-full border ';
+  const already = partner && getFriends().some(f => f.pid === partner.pid);
+  if (!partnerSid || ended) { b.className = base + 'border-zinc-800 text-zinc-600'; b.disabled = true; b.textContent = 'Add Friend'; return; }
+  if (already || (friendVotes[sid] && friendVotes[partnerSid])) { b.className = base + 'border-sky3 text-sky2'; b.disabled = true; b.textContent = 'Friends'; return; }
+  if (msgCount < FRIEND_UNLOCK) { b.className = base + 'border-zinc-800 text-zinc-600'; b.disabled = true; b.textContent = 'Add Friend'; return; }
+  if (friendVotes[sid]) { b.className = base + 'border-sky3/60 text-sky2'; b.disabled = true; b.textContent = 'Request sent…'; return; }
+  if (friendVotes[partnerSid]) { b.className = base + 'bg-sky3 text-black font-bold border-sky3 animate-pulse'; b.disabled = false; b.textContent = 'Accept Friend'; return; }
+  b.className = base + 'bg-sky3 text-black font-bold border-sky3'; b.disabled = false; b.textContent = 'Add Friend';
+}
+$('btnFriend').onclick = () => {
+  if (!roomId || msgCount < FRIEND_UNLOCK) return;
+  set(ref(db, `rooms/${roomId}/friend/${sid}`), true);
+  if (!friendVotes[partnerSid]) toast('Friend request sent. They need to accept too.');
+};
+
+/* drawer */
+function openDrawer() { renderFriends(); $('drawer').style.transform = 'translateX(0)'; $('drawerOverlay').classList.remove('is-hidden'); }
+function closeDrawer() { $('drawer').style.transform = 'translateX(100%)'; $('drawerOverlay').classList.add('is-hidden'); }
+$('btnFriends').onclick = openDrawer; $('btnCloseDrawer').onclick = closeDrawer; $('drawerOverlay').onclick = closeDrawer;
+function renderFriends() {
+  const list = getFriends(); $('friendsBadge').textContent = list.length;
+  const box = $('friendList'); box.innerHTML = '';
+  if (!list.length) { box.innerHTML = '<div class="text-center text-zinc-600 text-sm mt-10 px-4">No friends yet. Chat 10+ messages and both tap “Add Friend”.</div>'; return; }
+  list.forEach(f => {
+    const row = document.createElement('div'); row.className = 'flex items-center gap-3 p-3 rounded-xl border border-zinc-800 bg-black';
+    const av = document.createElement('div'); av.className = 'w-10 h-10 rounded-full bg-sky3/20 border border-sky3/50 text-sky2 font-bold grid place-items-center shrink-0'; av.textContent = (f.nick || 'A')[0].toUpperCase();
+    const info = document.createElement('div'); info.className = 'min-w-0 flex-1';
+    const n = document.createElement('div'); n.className = 'font-semibold truncate'; n.textContent = f.nick;
+    const s = document.createElement('div'); s.className = 'text-xs text-zinc-500'; s.textContent = (f.batch ? `Batch ${f.batch} · ` : '') + new Date(f.savedAt).toLocaleDateString();
+    info.append(n, s);
+    const rc = document.createElement('button'); rc.className = 'btn text-xs px-3 py-1.5 rounded-lg bg-sky3 text-black font-bold'; rc.textContent = 'Reconnect';
+    rc.onclick = () => { closeDrawer(); inviteFriend(f); };
+    const del = document.createElement('button'); del.className = 'text-zinc-600 hover:text-red-400 px-1 text-xs'; del.textContent = 'Remove'; del.title = 'Remove';
+    del.onclick = () => { localStorage.setItem(FKEY, JSON.stringify(getFriends().filter(x => x.pid !== f.pid))); renderFriends(); updateFriendBtn(); };
+    row.append(av, info, rc, del); box.appendChild(row);
+  });
+}
+
+/* reconnect via invite */
+async function inviteFriend(f) {
+  try {
+    const on = await get(ref(db, `online/${f.pid}`));
+    if (!on.exists()) { toast(`${f.nick} is offline right now.`, 3200); return; }
+    await cancelSearch(true); await leaveRoom();
+    const id = push(ref(db, 'rooms')).key;
+    await set(ref(db, `rooms/${id}`), { createdAt: serverTimestamp(), users: { [sid]: meObj() } });
+    const inv = ref(db, `invites/${f.pid}`);
+    await set(inv, { room: id, fromNick: me.nick, fromSid: sid, ts: Date.now() });
+    onDisconnect(inv).remove();
+    enterRoom(id); addSys(`Inviting ${f.nick}…`);
+    inviteTimer = setTimeout(async () => {
+      if (!connected && roomId === id) { remove(inv); await leaveRoom(); show('vHome'); toast(`${f.nick} didn't respond.`, 3200); }
+    }, 40000);
+  } catch (e) { toast('Could not reach your friend.'); }
+}
+let curInvite = null, inviteHideT;
+function listenInvites() {
+  onValue(ref(db, `invites/${pid}`), (s) => {
+    if (!s.exists()) { $('inviteBanner').classList.add('is-hidden'); curInvite = null; return; }
+    const inv = s.val();
+    if (inv.fromSid === sid || Date.now() - (inv.ts || 0) > 60000) return;
+    curInvite = inv; $('inviteNick').textContent = inv.fromNick || 'A friend';
+    $('inviteBanner').classList.remove('is-hidden');
+    clearTimeout(inviteHideT); inviteHideT = setTimeout(() => $('inviteBanner').classList.add('is-hidden'), 40000);
+  });
+}
+$('inviteDecline').onclick = () => {
+  const inv = curInvite; $('inviteBanner').classList.add('is-hidden');
+  if (inv) { remove(ref(db, `invites/${pid}`)); remove(ref(db, `rooms/${inv.room}`)); }
+};
+$('inviteAccept').onclick = async () => {
+  const inv = curInvite; $('inviteBanner').classList.add('is-hidden'); if (!inv) return;
+  remove(ref(db, `invites/${pid}`));
+  const us = await get(ref(db, `rooms/${inv.room}/users`));
+  if (!us.exists()) { toast('That invite has expired.'); return; }
+  await cancelSearch(true); await leaveRoom();
+  await update(ref(db, `rooms/${inv.room}/users`), { [sid]: meObj() });
+  enterRoom(inv.room);
+};
+
+/* ---------- tab close / leave ---------- */
+function bye() {
+  if (roomId) { try { remove(ref(db, `rooms/${roomId}`)); } catch (e) {} }
+}
+window.addEventListener('pagehide', bye);
+window.addEventListener('beforeunload', bye);
+
+/* ---------- init (no login, straight to home) ---------- */
+let myName = localStorage.getItem('rus_name');
+if (!myName) { myName = 'Stranger ' + Math.floor(1000 + Math.random() * 9000); localStorage.setItem('rus_name', myName); }
+me.nick = myName;
+goOnline().catch(() => toast('Could not connect. Check Firebase rules / internet.', 4000));
+listenInvites(); renderFriends();
+show('vHome');
+</script>
+</body>
+</html>
