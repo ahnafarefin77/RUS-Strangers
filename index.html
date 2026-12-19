@@ -136,13 +136,7 @@
         </div>
         <h2 class="text-2xl font-extrabold">Looking for a <span class="text-sky2">stranger</span><span id="searchDots"></span></h2>
         <p id="searchSub" class="text-zinc-400 text-sm mt-2">Waiting for another student to join</p>
-        <div class="mt-4 flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border border-zinc-800 bg-ink text-zinc-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky2"></span><b id="searchOnline" class="text-sky2">0</b> online <span class="text-zinc-600">·</span> <span id="searchTimer" class="tabular-nums">0:00</span>
-        </div>
-        <div class="mt-5 w-full rounded-2xl border border-zinc-800 bg-ink px-4 py-3 text-sm text-zinc-300 min-h-[3.25rem] grid place-items-center">
-          <span id="searchTip" class="tipfade"></span>
-        </div>
-        <button id="btnCancelSearch" class="btn mt-6 px-8 py-2.5 rounded-full border border-zinc-700 hover:border-sky3 font-semibold">Stop</button>
+        <button id="btnCancelSearch" class="btn mt-7 px-8 py-2.5 rounded-full border border-red-500/50 text-red-400 hover:border-red-400 font-semibold">Stop</button>
       </div>
     </section>
 
@@ -257,31 +251,13 @@ const meObj = () => ({ nick: me.nick, batch: me.batch, pid });
 const views = ['vHome', 'vSearch', 'vChat'];
 function show(v) { views.forEach(x => $(x).classList.toggle('is-hidden', x !== v)); v === 'vSearch' ? startSearchUI() : stopSearchUI(); }
 
-/* searching screen: timer, animated dots, rotating tips */
-const TIPS = [
-  'Say hi first. A friendly start goes a long way.',
-  'Do not share your phone number or address with strangers.',
-  'Feeling uncomfortable? Press Next or Stop anytime.',
-  'Chats are anonymous and deleted when someone leaves.',
-  'Be kind. There is a real student on the other side.'
-];
-let searchTick = null, tipIdx = 0, searchStart = 0;
+/* searching screen: animated dots */
+let searchTick = null;
 function startSearchUI() {
   stopSearchUI();
-  searchStart = Date.now(); tipIdx = Math.floor(Math.random() * TIPS.length);
-  $('searchTip').textContent = TIPS[tipIdx]; $('searchTip').style.opacity = 1;
-  $('searchTimer').textContent = '0:00'; $('searchDots').textContent = '';
+  $('searchDots').textContent = '';
   let n = 0;
-  searchTick = setInterval(() => {
-    n++;
-    const s = Math.floor((Date.now() - searchStart) / 1000);
-    $('searchTimer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    $('searchDots').textContent = '.'.repeat((n % 4));
-    if (n % 6 === 0) {
-      const t = $('searchTip'); t.style.opacity = 0;
-      setTimeout(() => { tipIdx = (tipIdx + 1) % TIPS.length; t.textContent = TIPS[tipIdx]; t.style.opacity = 1; }, 300);
-    }
-  }, 700);
+  searchTick = setInterval(() => { n++; $('searchDots').textContent = '.'.repeat(n % 4); }, 600);
 }
 function stopSearchUI() { if (searchTick) { clearInterval(searchTick); searchTick = null; } }
 let toastT;
@@ -322,7 +298,7 @@ function checkMessage(raw) {
 
 /* ---------- presence / online counter ---------- */
 let entered = false;
-onValue(ref(db, 'online'), (s) => { const n = s.exists() ? s.size : 0; $('onlineCount').textContent = n; $('onlineCount2').textContent = n; $('searchOnline').textContent = n; });
+onValue(ref(db, 'online'), (s) => { const n = s.exists() ? s.size : 0; $('onlineCount').textContent = n; $('onlineCount2').textContent = n; });
 async function goOnline() {
   const r = ref(db, `online/${pid}/${sid}`);
   await set(r, true); onDisconnect(r).remove();
