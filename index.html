@@ -91,6 +91,27 @@
   html[data-theme="light"] .deco .blob.b { background: rgba(56,189,248,.22); }
   html[data-theme="light"] .fb { color: #0369a1; background: rgba(14,165,233,.08); border-color: rgba(14,165,233,.35); }
   html[data-theme="light"] .fb.me { color: #00131f; background: linear-gradient(135deg, rgba(14,165,233,.5), rgba(56,189,248,.5)); border-color: transparent; }
+  .fb.b1 { left:6%; top:14%; --r:-4deg; animation-delay:0s; }
+  .fb.b2 { left:11%; top:30%; --r:3deg; animation-delay:1.2s; }
+  .fb.b3 { left:4%; top:62%; --r:-3deg; animation-delay:2.1s; }
+  .fb.b4 { left:14%; top:78%; --r:4deg; animation-delay:.6s; }
+  .fb.b5 { right:7%; top:12%; --r:4deg; animation-delay:.9s; }
+  .fb.b6 { right:12%; top:28%; --r:-3deg; animation-delay:1.8s; }
+  .fb.b7 { right:5%; top:60%; --r:3deg; animation-delay:2.6s; }
+  .fb.b8 { right:13%; top:80%; --r:-4deg; animation-delay:.3s; }
+  @media (max-width: 639px) {
+    .fb { padding: .35rem .75rem; font-size: .8rem; }
+    .fb.b1 { left:5%; top:1.5%; }
+    .fb.b5 { right:6%; top:3%; }
+    .fb.b2 { left:15%; top:7.5%; }
+    .fb.b6 { right:4%; top:9%; }
+    .fb.b3 { left:5%; top:auto; bottom:8.5%; }
+    .fb.b7 { right:8%; top:auto; bottom:7%; }
+    .fb.b4 { left:20%; top:auto; bottom:2%; }
+    .fb.b8 { right:12%; top:auto; bottom:1.5%; }
+    #homeCard { background: rgba(9,9,11,.8); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+    html[data-theme="light"] #homeCard { background: rgba(255,255,255,.85); }
+  }
   @media (prefers-reduced-motion: reduce) { .fb { animation: none; } }
 
   /* ---- faint dot pattern in chat box ---- */
@@ -128,19 +149,19 @@
     <div id="homeDeco" class="deco" aria-hidden="true">
       <span class="blob a"></span><span class="blob b"></span>
       <span class="grid"></span>
-      <span class="fb th" style="left:6%;top:14%;--r:-4deg;animation-delay:0s">hi</span>
-      <span class="fb me" style="left:11%;top:30%;--r:3deg;animation-delay:1.2s">kemon aso?</span>
-      <span class="fb th hidden sm:block" style="left:4%;top:62%;--r:-3deg;animation-delay:2.1s">hello!</span>
-      <span class="fb me hidden sm:block" style="left:14%;top:78%;--r:4deg;animation-delay:.6s">ke tumi?</span>
-      <span class="fb me" style="right:7%;top:12%;--r:4deg;animation-delay:.9s">hey</span>
-      <span class="fb th" style="right:12%;top:28%;--r:-3deg;animation-delay:1.8s">class kemon cholche?</span>
-      <span class="fb th hidden sm:block" style="right:5%;top:60%;--r:3deg;animation-delay:2.6s"><span class="dot"></span> <span class="dot"></span> <span class="dot"></span></span>
-      <span class="fb me hidden sm:block" style="right:13%;top:80%;--r:-4deg;animation-delay:.3s">next!</span>
+      <span class="fb th b1">hi</span>
+      <span class="fb me b2">how are you?</span>
+      <span class="fb th b3">hello!</span>
+      <span class="fb me b4">who are you?</span>
+      <span class="fb me b5">hey</span>
+      <span class="fb th b6">how's school?</span>
+      <span class="fb th b7"><span class="dot"></span> <span class="dot"></span> <span class="dot"></span></span>
+      <span class="fb me b8">next!</span>
     </div>
 
     <!-- HOME -->
     <section id="vHome" class="absolute inset-0 overflow-y-auto flex px-4 sm:px-5 py-4 sm:py-6" style="-webkit-overflow-scrolling:touch">
-      <div class="m-auto w-full max-w-md rounded-3xl border border-zinc-800 bg-ink p-5 sm:p-7 glow">
+      <div id="homeCard" class="m-auto w-full max-w-md rounded-3xl border border-zinc-800 bg-ink p-5 sm:p-7 glow">
         <div class="flex items-center mb-2">
           <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky3"></span><span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky2 -ml-3 opacity-90"></span>
         </div>
@@ -533,21 +554,4 @@ $('btnNext').onclick = () => {
     nextTimer = setTimeout(resetNext, 3000);
   } else { resetNext(); findStranger(); }
 };
-$('btnStop').onclick = async () => { resetNext(); await leaveRoom(); show('vHome'); };
-
-/* ---------- tab close / leave ---------- */
-function bye() {
-  if (roomId) { try { remove(ref(db, `rooms/${roomId}`)); } catch (e) {} }
-}
-window.addEventListener('pagehide', bye);
-window.addEventListener('beforeunload', bye);
-
-/* ---------- init (no login, straight to home) ---------- */
-let myName = localStorage.getItem('rus_name');
-if (!myName) { myName = 'Stranger ' + Math.floor(1000 + Math.random() * 9000); localStorage.setItem('rus_name', myName); }
-me.nick = myName;
-goOnline().catch(() => toast('Could not connect. Check Firebase rules / internet.', 4000));
-show('vHome');
-</script>
-</body>
-</html>
+$('btnStop').onclick = async () => { resetNext(); await
