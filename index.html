@@ -76,6 +76,23 @@
   html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #cbd5e1; }
   html:not([data-theme="light"]) .icon-moon, html[data-theme="light"] .icon-sun { display: none; }
 
+  /* ---- home page decoration ---- */
+  .deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .deco .blob { position: absolute; border-radius: 9999px; filter: blur(80px); }
+  .deco .blob.a { width: 420px; height: 420px; left: -140px; top: -120px; background: rgba(14,165,233,.24); }
+  .deco .blob.b { width: 380px; height: 380px; right: -130px; bottom: -130px; background: rgba(56,189,248,.18); }
+  .deco .grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(148,163,184,.22) 1.2px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse at center, transparent 0, transparent 22%, #000 85%); mask-image: radial-gradient(ellipse at center, transparent 0, transparent 22%, #000 85%); }
+  .fb { position: absolute; padding: .45rem .9rem; border-radius: 1.1rem; font-size: .85rem; font-weight: 500; border: 1px solid rgba(56,189,248,.35); background: rgba(14,165,233,.08); color: #7dd3fc; animation: floaty 7s ease-in-out infinite; }
+  .fb.me { background: linear-gradient(135deg, rgba(14,165,233,.6), rgba(56,189,248,.6)); color: #00131f; border-color: transparent; border-bottom-right-radius: .3rem; }
+  .fb.th { border-bottom-left-radius: .3rem; }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-14px) rotate(var(--r,0deg)); } }
+  html[data-theme="light"] .deco .grid { background-image: radial-gradient(rgba(15,23,42,.12) 1.2px, transparent 1.4px); }
+  html[data-theme="light"] .deco .blob.a { background: rgba(14,165,233,.2); }
+  html[data-theme="light"] .deco .blob.b { background: rgba(56,189,248,.22); }
+  html[data-theme="light"] .fb { color: #0369a1; background: rgba(14,165,233,.08); border-color: rgba(14,165,233,.35); }
+  html[data-theme="light"] .fb.me { color: #00131f; background: linear-gradient(135deg, rgba(14,165,233,.5), rgba(56,189,248,.5)); border-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { .fb { animation: none; } }
+
   /* ---- faint dot pattern in chat box ---- */
   .dotbg { background-image: radial-gradient(rgba(148,163,184,.22) 1.2px, transparent 1.4px); background-size: 20px 20px; }
   html[data-theme="light"] .dotbg { background-image: radial-gradient(rgba(15,23,42,.14) 1.2px, transparent 1.4px); }
@@ -107,17 +124,31 @@
 
   <main class="flex-1 min-h-0 relative">
 
+    <!-- HOME DECORATION -->
+    <div id="homeDeco" class="deco" aria-hidden="true">
+      <span class="blob a"></span><span class="blob b"></span>
+      <span class="grid"></span>
+      <span class="fb th" style="left:6%;top:14%;--r:-4deg;animation-delay:0s">hi</span>
+      <span class="fb me" style="left:11%;top:30%;--r:3deg;animation-delay:1.2s">kemon aso?</span>
+      <span class="fb th hidden sm:block" style="left:4%;top:62%;--r:-3deg;animation-delay:2.1s">hello!</span>
+      <span class="fb me hidden sm:block" style="left:14%;top:78%;--r:4deg;animation-delay:.6s">ke tumi?</span>
+      <span class="fb me" style="right:7%;top:12%;--r:4deg;animation-delay:.9s">hey</span>
+      <span class="fb th" style="right:12%;top:28%;--r:-3deg;animation-delay:1.8s">class kemon cholche?</span>
+      <span class="fb th hidden sm:block" style="right:5%;top:60%;--r:3deg;animation-delay:2.6s"><span class="dot"></span> <span class="dot"></span> <span class="dot"></span></span>
+      <span class="fb me hidden sm:block" style="right:13%;top:80%;--r:-4deg;animation-delay:.3s">next!</span>
+    </div>
+
     <!-- HOME -->
-    <section id="vHome" class="absolute inset-0 overflow-y-auto grid place-items-center px-5 py-6">
-      <div class="w-full max-w-md rounded-3xl border border-zinc-800 bg-ink p-7 glow">
+    <section id="vHome" class="absolute inset-0 overflow-y-auto flex px-4 sm:px-5 py-4 sm:py-6" style="-webkit-overflow-scrolling:touch">
+      <div class="m-auto w-full max-w-md rounded-3xl border border-zinc-800 bg-ink p-5 sm:p-7 glow">
         <div class="flex items-center mb-2">
-          <span class="w-9 h-9 rounded-full bg-sky3"></span><span class="w-9 h-9 rounded-full bg-sky2 -ml-3 opacity-90"></span>
+          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky3"></span><span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky2 -ml-3 opacity-90"></span>
         </div>
-        <div class="text-zinc-400 font-semibold mb-7">RUS Strangers</div>
-        <h1 class="text-4xl font-black leading-tight">Chat with a random <span class="text-sky2">RUS student.</span></h1>
+        <div class="text-zinc-400 font-semibold mb-4 sm:mb-7">RUS Strangers</div>
+        <h1 class="font-black leading-tight" style="font-size:min(2.25rem,calc((100vw - 72px)/10.6))"><span class="block whitespace-nowrap">Chat with a random</span><span class="block whitespace-nowrap text-sky2">RUS student.</span></h1>
         <p class="text-zinc-400 mt-3">Text only. Just for our school.</p>
-        <p class="mt-2 mb-5 text-sm text-zinc-400"><span class="inline-block w-2 h-2 rounded-full bg-sky2 mr-1"></span><b id="onlineCount2" class="text-white">0</b> students online now</p>
-        <button id="btnStart" class="btn w-full py-4 rounded-full bg-sky3 hover:bg-sky2 text-black text-lg font-extrabold glow">Start Chat</button>
+        <p class="mt-2 mb-4 sm:mb-5 text-sm text-zinc-400"><span class="inline-block w-2 h-2 rounded-full bg-sky2 mr-1"></span><b id="onlineCount2" class="text-white">0</b> students online now</p>
+        <button id="btnStart" class="btn w-full py-4 rounded-full bg-sky3 hover:bg-sky2 text-black text-lg font-extrabold glow" style="padding-top:.9rem;padding-bottom:.9rem">Start Chat</button>
         <div class="flex justify-center mt-4"><span class="text-xs px-3 py-1.5 rounded-full border border-sky3/40 bg-sky3/10 text-sky2 font-semibold tracking-wide">Private by design</span></div>
         <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-zinc-300">
           <div class="rounded-xl border border-zinc-800 py-2.5 px-1">Anonymous chats</div>
@@ -255,7 +286,7 @@ const meObj = () => ({ nick: me.nick, batch: me.batch, pid });
 
 /* ---------- UI helpers ---------- */
 const views = ['vHome', 'vSearch', 'vChat'];
-function show(v) { views.forEach(x => $(x).classList.toggle('is-hidden', x !== v)); v === 'vSearch' ? startSearchUI() : stopSearchUI(); }
+function show(v) { views.forEach(x => $(x).classList.toggle('is-hidden', x !== v)); $('homeDeco').classList.toggle('is-hidden', v !== 'vHome'); v === 'vSearch' ? startSearchUI() : stopSearchUI(); }
 
 /* searching screen: animated dots */
 let searchTick = null;
@@ -520,4 +551,3 @@ show('vHome');
 </script>
 </body>
 </html>
-
