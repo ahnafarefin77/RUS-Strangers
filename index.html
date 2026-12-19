@@ -217,7 +217,7 @@
         <div class="flex items-center gap-2">
           <button id="btnStop" class="btn px-3 py-2.5 rounded-xl border border-red-500/50 text-red-400 text-sm font-semibold">Stop</button>
           <button id="btnNext" class="btn px-3 py-2.5 rounded-xl border border-sky3 text-sky2 text-sm font-semibold whitespace-nowrap">Next</button>
-          <input id="msgInput" maxlength="500" autocomplete="off" placeholder="Type a message…" class="field !py-2.5" disabled />
+          <input id="msgInput" enterkeyhint="send" maxlength="500" autocomplete="off" placeholder="Type a message…" class="field !py-2.5" disabled />
           <button id="btnSend" class="btn px-4 py-2.5 rounded-xl bg-sky3 hover:bg-sky2 text-black font-bold" disabled>Send</button>
         </div>
       </div>
@@ -534,7 +534,10 @@ async function send() {
   try { await push(ref(db, `rooms/${roomId}/messages`), { from: sid, text, ts: serverTimestamp() }); }
   catch (e) { toast('Message failed to send.'); }
 }
-$('btnSend').onclick = send;
+/* keep the keyboard open: tapping Send must not pull focus away from the input */
+$('btnSend').addEventListener('mousedown', (e) => e.preventDefault());
+$('btnSend').addEventListener('touchend', (e) => { e.preventDefault(); send(); $('msgInput').focus(); }, { passive: false });
+$('btnSend').onclick = () => { send(); $('msgInput').focus(); };
 $('msgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
 $('msgInput').addEventListener('input', () => {
   if (!roomId) return;
@@ -565,12 +568,4 @@ function bye() {
 window.addEventListener('pagehide', bye);
 window.addEventListener('beforeunload', bye);
 
-/* ---------- init (no login, straight to home) ---------- */
-let myName = localStorage.getItem('rus_name');
-if (!myName) { myName = 'Stranger ' + Math.floor(1000 + Math.random() * 9000); localStorage.setItem('rus_name', myName); }
-me.nick = myName;
-goOnline().catch(() => toast('Could not connect. Check Firebase rules / internet.', 4000));
-show('vHome');
-</script>
-</body>
-</html>
+/* ---------- init (no login, straight to home)
