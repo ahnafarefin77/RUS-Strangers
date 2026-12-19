@@ -568,4 +568,12 @@ function bye() {
 window.addEventListener('pagehide', bye);
 window.addEventListener('beforeunload', bye);
 
-/* ---------- init (no login, straight to home)
+/* ---------- init (no login, straight to home) ---------- */
+let myName = localStorage.getItem('rus_name');
+if (!myName) { myName = 'Stranger ' + Math.floor(1000 + Math.random() * 9000); localStorage.setItem('rus_name', myName); }
+me.nick = myName;
+goOnline().catch(() => toast('Could not connect. Check Firebase rules / internet.', 4000));
+show('vHome');
+</script>
+</body>
+</html>
