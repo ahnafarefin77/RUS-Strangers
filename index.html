@@ -554,4 +554,21 @@ $('btnNext').onclick = () => {
     nextTimer = setTimeout(resetNext, 3000);
   } else { resetNext(); findStranger(); }
 };
-$('btnStop').onclick = async () => { resetNext(); await
+$('btnStop').onclick = async () => { resetNext(); await leaveRoom(); show('vHome'); };
+
+/* ---------- tab close / leave ---------- */
+function bye() {
+  if (roomId) { try { remove(ref(db, `rooms/${roomId}`)); } catch (e) {} }
+}
+window.addEventListener('pagehide', bye);
+window.addEventListener('beforeunload', bye);
+
+/* ---------- init (no login, straight to home) ---------- */
+let myName = localStorage.getItem('rus_name');
+if (!myName) { myName = 'Stranger ' + Math.floor(1000 + Math.random() * 9000); localStorage.setItem('rus_name', myName); }
+me.nick = myName;
+goOnline().catch(() => toast('Could not connect. Check Firebase rules / internet.', 4000));
+show('vHome');
+</script>
+</body>
+</html>
