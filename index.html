@@ -21,7 +21,13 @@
   .btn { transition: transform .08s ease, background .15s ease, opacity .15s ease; }
   .btn:active { transform: scale(.97); }
   .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .bubble { max-width: 78%; padding: .5rem .8rem; border-radius: 1.1rem; font-size: .95rem; line-height: 1.35; word-break: break-word; white-space: pre-wrap; animation: pop .15s ease-out; }
+  .msgwrap { max-width: 78%; display: flex; flex-direction: column; }
+  .msgwrap.mine { align-items: flex-end; }
+  .seenlbl { font-size: 10px; line-height: 1; margin: 3px .35rem 0 0; color: #71717a; }
+  .seenlbl.seen { color: #38bdf8; }
+  html[data-theme="light"] .seenlbl { color: #94a3b8; }
+  html[data-theme="light"] .seenlbl.seen { color: #0369a1; }
+  .bubble { max-width: 100%; padding: .5rem .8rem; border-radius: 1.1rem; font-size: .95rem; line-height: 1.35; word-break: break-word; white-space: pre-wrap; animation: pop .15s ease-out; }
   .bubble.mine { background: linear-gradient(135deg,#0ea5e9,#38bdf8); color: #00131f; border-bottom-right-radius: .3rem; font-weight: 500; }
   .bubble.theirs { background: #18181b; border: 1px solid #27272a; color: #f4f4f5; border-bottom-left-radius: .3rem; }
   @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -144,7 +150,7 @@
     <section id="vChat" class="is-hidden absolute inset-0 flex flex-col">
       <div class="shrink-0 flex items-center justify-between px-4 py-2 border-b border-zinc-900">
         <div class="min-w-0">
-          <div id="partnerName" class="font-bold truncate">Stranger</div>
+          <div id="partnerName" class="font-bold truncate">Chatting with a stranger</div>
           <div id="partnerSub" class="text-xs text-zinc-500">Connecting…</div>
         </div>
       </div>
@@ -267,8 +273,13 @@ function toast(msg, ms = 2600) {
 }
 function addMsg(text, mine) {
   const row = document.createElement('div'); row.className = 'flex ' + (mine ? 'justify-end' : 'justify-start');
+  const wrap = document.createElement('div'); wrap.className = 'msgwrap' + (mine ? ' mine' : '');
   const b = document.createElement('div'); b.className = 'bubble ' + (mine ? 'mine' : 'theirs'); b.textContent = text;
-  row.appendChild(b); $('messages').appendChild(row); scrollDown();
+  wrap.appendChild(b);
+  let lbl = null;
+  if (mine) { lbl = document.createElement('div'); lbl.className = 'seenlbl'; lbl.textContent = 'Sent'; wrap.appendChild(lbl); }
+  row.appendChild(wrap); $('messages').appendChild(row); scrollDown();
+  return lbl;
 }
 function addSys(text) {
   const d = document.createElement('div'); d.className = 'text-center text-xs text-zinc-500 py-1'; d.textContent = text;
@@ -370,7 +381,8 @@ let partnerSid = null, partner = null, typingOn = false, typingTimer, lastSend =
 function enterRoom(id) {
   roomId = id; roomRef = ref(db, `rooms/${id}`); ended = false; connected = false; partnerSid = null; partner = null;
   $('messages').innerHTML = ''; $('typingRow').classList.add('is-hidden');
-  $('partnerName').textContent = 'Stranger'; $('partnerSub').textContent = 'Connecting…';
+  $('partnerName').textContent = 'Chatting with a stranger'; $('partnerSub').textContent = 'Connecting…';
+  myMsgs = {}; seenKey = ''; lastTheirKey = ''; markedKey = '';
   setInput(false); resetNext();
   show('vChat');
   onDisconnect(roomRef).remove();
@@ -381,7 +393,7 @@ function enterRoom(id) {
     partnerSid = Object.keys(u).find(k => k !== sid) || null;
     if (partnerSid) {
       partner = u[partnerSid];
-      $('partnerName').textContent = 'Stranger';
+      $('partnerName').textContent = 'Chatting with a stranger';
       $('partnerSub').textContent = 'Connected';
       if (!connected) { connected = true; addSys('You are connected. Say hi!'); setInput(true); $('msgInput').focus(); }
     } else {
@@ -390,13 +402,37 @@ function enterRoom(id) {
   }));
   unsubs.push(onChildAdded(ref(db, `rooms/${id}/messages`), (s) => {
     const m = s.val(); if (!m) return;
-    addMsg(m.text, m.from === sid);
+    const mine = m.from === sid;
+    const lbl = addMsg(m.text, mine);
+    if (mine) { myMsgs[s.key] = lbl; paintSeen(); }
+    else { lastTheirKey = s.key; markSeen(); }
+  }));
+  unsubs.push(onValue(ref(db, `rooms/${id}/seen`), (s) => {
+    const v = s.val() || {};
+    const k = Object.keys(v).find(x => x !== sid);
+    if (k && v[k] && v[k] > seenKey) { seenKey = v[k]; paintSeen(); }
   }));
   unsubs.push(onValue(ref(db, `rooms/${id}/typing`), (s) => {
     const t = s.val() || {}; const on = Object.keys(t).some(k => k !== sid && t[k]);
     $('typingRow').classList.toggle('is-hidden', !on); if (on) scrollDown();
   }));
 }
+/* seen receipts: partner writes the key of the latest message they have viewed */
+let myMsgs = {}, seenKey = '', lastTheirKey = '', markedKey = '';
+function paintSeen() {
+  for (const k in myMsgs) {
+    const l = myMsgs[k]; if (!l) continue;
+    const isSeen = seenKey && k <= seenKey;
+    l.textContent = isSeen ? 'Seen' : 'Sent'; l.classList.toggle('seen', !!isSeen);
+  }
+}
+function markSeen() {
+  if (!roomId || !lastTheirKey || lastTheirKey === markedKey || document.visibilityState !== 'visible') return;
+  markedKey = lastTheirKey;
+  set(ref(db, `rooms/${roomId}/seen/${sid}`), lastTheirKey).catch(() => {});
+}
+document.addEventListener('visibilitychange', markSeen);
+window.addEventListener('focus', markSeen);
 function stopListeners() { unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; }
 function setInput(on) { $('msgInput').disabled = !on; $('btnSend').disabled = !on; }
 
@@ -484,3 +520,4 @@ show('vHome');
 </script>
 </body>
 </html>
+
