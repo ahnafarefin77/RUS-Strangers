@@ -214,7 +214,14 @@
       </div>
 
       <div class="shrink-0 border-t border-zinc-900 p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] bg-black">
-        <div class="flex items-center gap-2">
+        <div id="endBar" class="is-hidden">
+          <div class="text-center text-sm font-bold text-red-500 pb-2">Stranger left the chat.</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnEndHome" class="btn py-3 rounded-full border border-zinc-700 bg-black text-white font-bold">Home</button>
+            <button id="btnEndNew" class="btn py-3 rounded-full bg-sky-600 hover:bg-sky-500 font-bold" style="color:#fff">New chat</button>
+          </div>
+        </div>
+        <div id="inputRow" class="flex items-center gap-2">
           <button id="btnStop" class="btn px-3 py-2.5 rounded-xl border border-red-500/50 text-red-400 text-sm font-semibold">Stop</button>
           <button id="btnNext" class="btn px-3 py-2.5 rounded-xl border border-sky3 text-sky2 text-sm font-semibold whitespace-nowrap">Next</button>
           <input id="msgInput" enterkeyhint="send" maxlength="500" autocomplete="off" placeholder="Type a message…" class="field !py-2.5" disabled />
@@ -435,7 +442,7 @@ function enterRoom(id) {
   $('messages').innerHTML = ''; $('typingRow').classList.add('is-hidden');
   $('partnerName').textContent = 'Chatting with a stranger'; $('partnerSub').textContent = 'Connecting…';
   myMsgs = {}; seenKey = ''; lastTheirKey = ''; markedKey = '';
-  setInput(false); resetNext();
+  setInput(false); resetNext(); showEndBar(false);
   show('vChat');
   onDisconnect(roomRef).remove();
 
@@ -499,25 +506,22 @@ async function leaveRoom() {
   }
   ended = false; connected = false;
 }
-function showLeftCard() {
-  const note = document.createElement('div');
-  note.className = 'text-center text-sm font-bold tracking-wide text-red-500 pt-4 pb-3'; note.textContent = 'Stranger left the chat.';
-  const card = document.createElement('div');
-  card.className = 'rounded-3xl border border-sky3/40 bg-ink p-4 mx-auto w-full max-w-xs text-center glow';
-  const t = document.createElement('div'); t.className = 'font-semibold text-white'; t.textContent = 'This chat has ended. Meet someone new?';
-  const row = document.createElement('div'); row.className = 'grid grid-cols-2 gap-2 mt-3';
-  const homeBtn = document.createElement('button'); homeBtn.className = 'btn py-3 rounded-full border border-zinc-700 bg-black text-white font-bold'; homeBtn.textContent = 'Home';
-  homeBtn.onclick = async () => { resetNext(); await leaveRoom(); show('vHome'); };
-  const next = document.createElement('button'); next.className = 'btn py-3 rounded-full bg-sky-600 hover:bg-sky-500 font-bold'; next.style.color = '#fff'; next.textContent = 'New chat';
-  next.onclick = () => { resetNext(); findStranger(); };
-  row.append(homeBtn, next); card.append(t, row);
-  const box = $('messages'); box.append(note, card); scrollDown();
+/* when the stranger leaves, the bottom bar becomes Home / New chat (always visible, never under the keyboard) */
+function showEndBar(on) {
+  $('endBar').classList.toggle('is-hidden', !on);
+  $('inputRow').classList.toggle('is-hidden', on);
 }
+$('btnEndHome').onclick = async () => { resetNext(); await leaveRoom(); showEndBar(false); show('vHome'); };
+$('btnEndNew').onclick = () => { resetNext(); showEndBar(false); findStranger(); };
 function partnerLeft() {
   ended = true; stopListeners();
   roomId = null; roomRef = null;
   setInput(false); $('typingRow').classList.add('is-hidden');
-  showLeftCard();
+  try { $('msgInput').blur(); } catch (e) {}
+  const note = document.createElement('div');
+  note.className = 'text-center text-sm font-bold tracking-wide text-red-500 pt-3 pb-1'; note.textContent = 'Stranger left the chat.';
+  $('messages').appendChild(note); scrollDown();
+  showEndBar(true);
   $('partnerName').textContent = 'Stranger left'; $('partnerSub').textContent = 'Disconnected';
   $('btnNext').textContent = 'Next';
 }
@@ -567,6 +571,17 @@ function bye() {
 }
 window.addEventListener('pagehide', bye);
 window.addEventListener('beforeunload', bye);
+
+/* ---------- keep the chat box above the phone keyboard ---------- */
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const fit = () => {
+    $('app').style.height = Math.round(vv.height) + 'px';
+    if (vv.offsetTop) window.scrollTo(0, 0);
+    if (!$('vChat').classList.contains('is-hidden')) scrollDown();
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+}
 
 /* ---------- init (no login, straight to home) ---------- */
 let myName = localStorage.getItem('rus_name');
